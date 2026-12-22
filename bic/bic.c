@@ -13,6 +13,8 @@
 #include <string.h>
 #include <time.h>
 
+#define IDI_APPICON 1
+
 #define BIC_VERSION "0.2.0-win32"
 #define MAX_HIST 1024
 #define MAX_WRAP 8192
@@ -1200,10 +1202,19 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nCmdShow) 
     WSADATA wsa;
     if (WSAStartup(MAKEWORD(2, 2), &wsa)) return 1;
 
+    HICON hIcon = (HICON)LoadImageA(hInst, MAKEINTRESOURCEA(IDI_APPICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR);
+    if (!hIcon) hIcon = LoadIconA(NULL, IDI_APPLICATION);
+    HICON hIconSm = (HICON)LoadImageA(hInst, MAKEINTRESOURCEA(IDI_APPICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
+    if (!hIconSm) hIconSm = hIcon;
+
     WNDCLASSEXA wc = {0};
     wc.cbSize = sizeof(wc);
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInst;
+    wc.hIcon = hIcon;
+    wc.hIconSm = hIconSm;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.style = CS_DBLCLKS;
     wc.lpszClassName = "BicWin32Class";

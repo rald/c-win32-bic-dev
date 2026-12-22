@@ -1,14 +1,19 @@
 .PHONY: all clean
 
 CC = gcc
+WINDRES = windres
 SRCS = bic.c
+RES = bic_res.o
 CFLAGS = -Wall -Wextra -Os
 LDFLAGS = -mwindows -static -lws2_32 -lgdi32 -luser32 -s
 
 all: bic.exe
 
-bic.exe: $(SRCS)
-	$(CC) $(CFLAGS) $(SRCS) -o bic.exe $(LDFLAGS)
+$(RES): bic.rc icon.ico
+	$(WINDRES) -i bic.rc -O coff -o $(RES)
+
+bic.exe: $(SRCS) $(RES)
+	$(CC) $(CFLAGS) $(SRCS) $(RES) -o bic.exe $(LDFLAGS)
 
 clean:
-	rm -f bic.exe
+	rm -f bic.exe $(RES)
